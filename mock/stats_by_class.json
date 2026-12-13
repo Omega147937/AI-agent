@@ -1,0 +1,85 @@
+{
+  "table": [
+    {
+      "college": "计算机学院",
+      "class_name": "2601",
+      "count": 42,
+      "avg_score": 78.4,
+      "absent": 2
+    },
+    {
+      "college": "计算机学院",
+      "class_name": "2602",
+      "count": 40,
+      "avg_score": 81.2,
+      "absent": 0
+    },
+    {
+      "college": "计算机学院",
+      "class_name": "2603",
+      "count": 38,
+      "avg_score": 74.9,
+      "absent": 3
+    },
+    {
+      "college": "人工智能学院",
+      "class_name": "2601",
+      "count": 45,
+      "avg_score": 83.6,
+      "absent": 1
+    },
+    {
+      "college": "人工智能学院",
+      "class_name": "2602",
+      "count": 44,
+      "avg_score": 80.1,
+      "absent": 0
+    }
+  ],
+  "columns": [
+    {
+      "key": "college",
+      "title": "学院",
+      "type": "string"
+    },
+    {
+      "key": "class_name",
+      "title": "班级",
+      "type": "string"
+    },
+    {
+      "key": "count",
+      "title": "人数",
+      "type": "integer"
+    },
+    {
+      "key": "avg_score",
+      "title": "平均分",
+      "type": "number"
+    },
+    {
+      "key": "absent",
+      "title": "缺考",
+      "type": "integer"
+    }
+  ],
+  "caliber": {
+    "id": "by_class",
+    "name": "按班级",
+    "description": "按班级分组，统计学生人数、平均分、缺考人数",
+    "rules": [
+      "人数 = 学号去重计数",
+      "平均分 = 成绩均值，缺考不计入分母"
+    ],
+    "generated_at": "2026-12-13T22:11:45+08:00"
+  },
+  "rows": 5,
+  "warnings": [
+    {
+      "level": "warn",
+      "message": "3 行缺少成绩，已按缺考计入 absent，未计入平均分"
+    }
+  ],
+  "took_ms": 340,
+  "request_id": "req_20261213_221145_0023"
+}

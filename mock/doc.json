@@ -1,0 +1,19 @@
+{
+  "draft": "关于做好元旦假期学生安全工作的通知\n\n全体本科生：\n\n现将有关事项通知如下：\n1. 离校登记。\n2. 留校住宿申请。\n3. 返校时间。\n\n截止时间：________（请补充）。\n\n计算机学院学生工作办公室",
+  "template": "notice",
+  "warnings": [
+    {
+      "field": "deadline",
+      "level": "warn",
+      "message": "未填截止时间，草稿中留空，请补"
+    }
+  ],
+  "file": {
+    "name": "通知-关于做好元旦假期学生安全工作的通知.docx",
+    "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "size": 18432,
+    "download_url": "/doc/download/8f2c1b7e"
+  },
+  "took_ms": 120,
+  "request_id": "req_20261213_221145_4ecc"
+}

@@ -1,0 +1,11 @@
+{
+  "code": "MISSING_COLUMN",
+  "message": "缺少必需列：学号、成绩",
+  "request_id": "req_20261213_221145_5ab2",
+  "detail": {
+    "missing": [
+      "学号",
+      "成绩"
+    ]
+  }
+}

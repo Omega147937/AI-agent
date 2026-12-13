@@ -1,0 +1,8 @@
+{
+  "code": "MODEL_TIMEOUT",
+  "message": "模型超过 60s 未返回",
+  "request_id": "req_20261213_221145_b0ec",
+  "detail": {
+    "retryable": true
+  }
+}
