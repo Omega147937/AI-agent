@@ -1,6 +1,11 @@
 """契约规范数据：mock/*.json 与 contract_stub 的唯一数据源。
 
 只放假数据（数据红线 D1.2）。改字段先改 docs/接口契约.md。
+
+v1.1 变更（2026-12-13，见 docs/契约v1.1-决议.md）：
+- 口径从 3 个扩到 5 个，新增 attendance_week / attendance_by_class，默认 attendance_week
+- 新增顶层 caliber_text（一句话中文），给移动端直接显示
+- columns[].key 改为中文列名（列来自上传表头，保留原文），title 保留做展示别名
 """
 from __future__ import annotations
 
@@ -9,7 +14,7 @@ import string
 from datetime import datetime, timedelta, timezone
 
 TZ = timezone(timedelta(hours=8))
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 
 
 def now_iso() -> str:
@@ -42,9 +47,7 @@ ERR_MISSING_COLUMN = lambda missing: error(  # noqa: E731
     "MISSING_COLUMN", "缺少必需列：" + "、".join(missing), {"missing": missing}
 )
 ERR_UNKNOWN_CALIBER = lambda: error(  # noqa: E731
-    "UNKNOWN_CALIBER",
-    "统计口径不存在",
-    {"allowed": ["by_college_class", "by_class", "by_college"]},
+    "UNKNOWN_CALIBER", "统计口径不存在", {"allowed": list(CALIBERS)}
 )
 ERR_UNKNOWN_TEMPLATE = lambda: error(  # noqa: E731
     "UNKNOWN_TEMPLATE", "模板不存在", {"allowed": ["notice", "minutes"]}
@@ -72,12 +75,38 @@ def health() -> dict:
     }
 
 
-# ---------------------------------------------------------------- POST /stats
+# ---------------------------------------------------------------- 口径（v1.1：5 个）
+#
+# 两族口径，互不合并：
+#   考勤族 attendance_* —— 班级 + 周次，输出 请假 / 缺勤 / 迟到（辅导员周报）
+#   名单族 by_*        —— 学院 / 班级，输出 人数 / 平均分 / 缺考（综测、周期性计算）
+
+DEFAULT_CALIBER = "attendance_week"
 
 CALIBERS: dict[str, dict] = {
+    "attendance_week": {
+        "id": "attendance_week",
+        "name": "考勤周报（班级+周次）",
+        "description": "按班级和周次汇总考勤，请假、缺勤、迟到分别计数，不合并",
+        "rules": [
+            "分组键 = 班级 + 周次（ISO 周，如 W4）",
+            "请假 / 缺勤 / 迟到分别计数，互不折算",
+            "同一学生同一周只计一次，重复记录进 warnings",
+        ],
+    },
+    "attendance_by_class": {
+        "id": "attendance_by_class",
+        "name": "考勤汇总（按班级）",
+        "description": "按班级汇总整段时间的考勤次数",
+        "rules": [
+            "分组键 = 班级",
+            "请假 / 缺勤 / 迟到分别累加",
+            "跨周合并，不区分周次",
+        ],
+    },
     "by_college_class": {
         "id": "by_college_class",
-        "name": "按学院+班级",
+        "name": "名单统计（学院+班级）",
         "description": "按学院、班级分组，统计学生人数、平均分、缺考人数",
         "rules": [
             "人数 = 学号去重计数",
@@ -87,47 +116,106 @@ CALIBERS: dict[str, dict] = {
     },
     "by_class": {
         "id": "by_class",
-        "name": "按班级",
-        "description": "按班级分组，统计学生人数、平均分、缺考人数",
+        "name": "名单统计（按班级）",
+        "description": "按班级分组，统计人数、平均分、缺考",
         "rules": ["人数 = 学号去重计数", "平均分 = 成绩均值，缺考不计入分母"],
     },
     "by_college": {
         "id": "by_college",
-        "name": "按学院",
-        "description": "按学院分组，统计学生人数、平均分、缺考人数",
+        "name": "名单统计（按学院）",
+        "description": "按学院分组，统计人数、平均分、缺考",
         "rules": ["人数 = 学号去重计数", "平均分 = 成绩均值，缺考不计入分母"],
     },
 }
 
-STATS_COLUMNS = [
-    {"key": "college", "title": "学院", "type": "string"},
-    {"key": "class_name", "title": "班级", "type": "string"},
-    {"key": "count", "title": "人数", "type": "integer"},
-    {"key": "avg_score", "title": "平均分", "type": "number"},
-    {"key": "absent", "title": "缺考", "type": "integer"},
-]
+# 一句话口径说明：给移动端直接显示（对象给机器，这句话给屏幕）
+CALIBER_TEXT: dict[str, str] = {
+    "attendance_week": "按「班级 + 周次」汇总，口径：请假、缺勤、迟到分别计数，不合并",
+    "attendance_by_class": "按班级汇总，口径：请假、缺勤、迟到分别累加，不区分周次",
+    "by_college_class": "按「学院 + 班级」汇总，口径：人数按学号去重，缺考不计入平均分",
+    "by_class": "按班级汇总，口径：人数按学号去重，缺考不计入平均分",
+    "by_college": "按学院汇总，口径：人数按学号去重，缺考不计入平均分",
+}
 
-STATS_TABLE = [
-    {"college": "计算机学院", "class_name": "2601", "count": 42, "avg_score": 78.4, "absent": 2},
-    {"college": "计算机学院", "class_name": "2602", "count": 40, "avg_score": 81.2, "absent": 0},
-    {"college": "计算机学院", "class_name": "2603", "count": 38, "avg_score": 74.9, "absent": 3},
-    {"college": "人工智能学院", "class_name": "2601", "count": 45, "avg_score": 83.6, "absent": 1},
-    {"college": "人工智能学院", "class_name": "2602", "count": 44, "avg_score": 80.1, "absent": 0},
-]
+COL = lambda key, typ="string": {"key": key, "title": key, "type": typ}  # noqa: E731
+
+CALIBER_COLUMNS: dict[str, list] = {
+    "attendance_week": [
+        COL("班级"), COL("周次"), COL("请假", "integer"),
+        COL("缺勤", "integer"), COL("迟到", "integer"), COL("备注"),
+    ],
+    "attendance_by_class": [
+        COL("班级"), COL("请假", "integer"), COL("缺勤", "integer"), COL("迟到", "integer"),
+    ],
+    "by_college_class": [
+        COL("学院"), COL("班级"), COL("人数", "integer"), COL("平均分", "number"), COL("缺考", "integer"),
+    ],
+    "by_class": [
+        COL("班级"), COL("人数", "integer"), COL("平均分", "number"), COL("缺考", "integer"),
+    ],
+    "by_college": [
+        COL("学院"), COL("人数", "integer"), COL("平均分", "number"), COL("缺考", "integer"),
+    ],
+}
+
+CALIBER_TABLE: dict[str, list] = {
+    "attendance_week": [
+        {"班级": "计算机类2603", "周次": "W3", "请假": 2, "缺勤": 1, "迟到": 0, "备注": "缺勤 1 人已联系"},
+        {"班级": "计算机类2603", "周次": "W4", "请假": 3, "缺勤": 0, "迟到": 1, "备注": "—"},
+        {"班级": "计算机类2604", "周次": "W3", "请假": 1, "缺勤": 2, "迟到": 0, "备注": "缺勤 2 人已联系"},
+        {"班级": "计算机类2604", "周次": "W4", "请假": 1, "缺勤": 0, "迟到": 2, "备注": "迟到集中在周一"},
+        {"班级": "计算机类2605", "周次": "W4", "请假": 2, "缺勤": 0, "迟到": 0, "备注": "—"},
+        {"班级": "计算机类2606", "周次": "W3", "请假": 0, "缺勤": 1, "迟到": 1, "备注": "—"},
+    ],
+    "attendance_by_class": [
+        {"班级": "计算机类2603", "请假": 5, "缺勤": 1, "迟到": 1},
+        {"班级": "计算机类2604", "请假": 2, "缺勤": 2, "迟到": 2},
+        {"班级": "计算机类2605", "请假": 2, "缺勤": 0, "迟到": 0},
+        {"班级": "计算机类2606", "请假": 0, "缺勤": 1, "迟到": 1},
+    ],
+    "by_college_class": [
+        {"学院": "计算机学院", "班级": "2601", "人数": 42, "平均分": 78.4, "缺考": 2},
+        {"学院": "计算机学院", "班级": "2602", "人数": 40, "平均分": 81.2, "缺考": 0},
+        {"学院": "计算机学院", "班级": "2603", "人数": 38, "平均分": 74.9, "缺考": 3},
+        {"学院": "人工智能学院", "班级": "2601", "人数": 45, "平均分": 83.6, "缺考": 1},
+        {"学院": "人工智能学院", "班级": "2602", "人数": 44, "平均分": 80.1, "缺考": 0},
+    ],
+    "by_class": [
+        {"班级": "2601", "人数": 87, "平均分": 81.1, "缺考": 3},
+        {"班级": "2602", "人数": 84, "平均分": 80.7, "缺考": 0},
+        {"班级": "2603", "人数": 38, "平均分": 74.9, "缺考": 3},
+    ],
+    "by_college": [
+        {"学院": "计算机学院", "人数": 120, "平均分": 78.2, "缺考": 5},
+        {"学院": "人工智能学院", "人数": 89, "平均分": 81.9, "缺考": 1},
+    ],
+}
+
+CALIBER_WARNINGS: dict[str, list] = {
+    "attendance_week": [
+        {"level": "warn", "message": "2 个班级的“备注”列为空，已按“—”显示"},
+    ],
+    "attendance_by_class": [],
+    "by_college_class": [
+        {"level": "warn", "message": "3 行缺少成绩，已按缺考计入缺考数，未计入平均分"}
+    ],
+    "by_class": [{"level": "warn", "message": "3 行缺少成绩，已按缺考计入缺考数，未计入平均分"}],
+    "by_college": [{"level": "warn", "message": "3 行缺少成绩，已按缺考计入缺考数，未计入平均分"}],
+}
 
 
-def stats(caliber_id: str = "by_college_class", rows: list | None = None) -> dict:
-    cal = dict(CALIBERS.get(caliber_id, CALIBERS["by_college_class"]))
+def stats(caliber_id: str = DEFAULT_CALIBER, rows: list | None = None) -> dict:
+    caliber_id = caliber_id if caliber_id in CALIBERS else DEFAULT_CALIBER
+    cal = dict(CALIBERS[caliber_id])
     cal["generated_at"] = now_iso()
-    table = rows if rows is not None else STATS_TABLE
+    table = rows if rows is not None else CALIBER_TABLE[caliber_id]
     return {
         "table": table,
-        "columns": STATS_COLUMNS,
+        "columns": CALIBER_COLUMNS[caliber_id],
         "caliber": cal,
+        "caliber_text": CALIBER_TEXT[caliber_id],
         "rows": len(table),
-        "warnings": [
-            {"level": "warn", "message": "3 行缺少成绩，已按缺考计入 absent，未计入平均分"}
-        ],
+        "warnings": CALIBER_WARNINGS[caliber_id],
         "took_ms": 340,
         "request_id": new_request_id(),
     }

@@ -10,7 +10,7 @@
 | 文件 | 对应接口 |
 |---|---|
 | `health.json` | `GET /health` |
-| `stats.json` | `POST /stats` |
+| `stats.json` | `POST /stats`（默认口径 `attendance_week`） |
 | `doc.json` | `POST /doc` |
 | `kb_search.json` | `POST /kb/search` |
 | `ask.json` | `POST /ask`（有依据） |

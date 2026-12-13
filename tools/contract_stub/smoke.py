@@ -1,4 +1,4 @@
-"""Omega v1 契约冒烟测试：17 条断言，10 秒跑完。
+"""Omega v1 契约冒烟测试：18 条断言，10 秒跑完。
 
 用法：
     python tools/contract_stub/stub.py &          # 先起 Mock（或真实后端）
@@ -97,10 +97,11 @@ def run(base: str):
 
     # ---------------------------------------------------------------- /stats
     def c_stats():
+        # 不传 caliber —— 验证 v1.1 的默认口径
         st, b, _ = _request(
             "POST",
             f"{base}/stats",
-            multipart={"file": ("students_fake.xlsx", b"PK\x03\x04fake"), "caliber": "by_college_class"},
+            multipart={"file": ("students_fake.xlsx", b"PK\x03\x04fake")},
         )
         need(st == 200, f"HTTP {st}")
         need(isinstance(b.get("table"), list) and b["table"], "table 为空或不是数组")
@@ -113,7 +114,22 @@ def run(base: str):
         keys_row = list(b["table"][0].keys())
         need(set(keys_cols) == set(keys_row), f"columns 与 table 字段不匹配：{keys_cols} vs {keys_row}")
         need(keys_cols == keys_row, "columns 顺序与 table 字段顺序不一致")
-        return f"rows={b['rows']} cols={len(keys_cols)} 口径={b['caliber']['name']}"
+        need(isinstance(b.get("caliber_text"), str) and b["caliber_text"], "缺 caliber_text（v1.1）")
+        need(b["caliber"].get("id") == "attendance_week", f"默认口径应为 attendance_week，实际 {b['caliber'].get('id')}")
+        need(all(any("\u4e00" <= ch <= "\u9fff" for ch in k) for k in keys_cols), f"列名应为中文：{keys_cols}")
+        return f"rows={b['rows']} cols={len(keys_cols)} 口径={b['caliber']['id']}"
+
+    def c_stats_roster():
+        st, b, _ = _request(
+            "POST",
+            f"{base}/stats",
+            multipart={"file": ("students_fake.xlsx", b"PK\x03\x04fake"), "caliber": "by_college_class"},
+        )
+        need(st == 200, f"HTTP {st}")
+        need(b["caliber"]["id"] == "by_college_class", "指定口径未生效")
+        need([c["key"] for c in b["columns"]] == ["学院", "班级", "人数", "平均分", "缺考"],
+             f"名单族列不对：{[c['key'] for c in b['columns']]}")
+        return "名单族口径列正确"
 
     def c_stats_missing():
         st, b, _ = _request("POST", f"{base}/stats?case=missing", multipart={"file": ("a.xlsx", b"x")})
@@ -215,7 +231,8 @@ def run(base: str):
 
     case("S0  /health 200 + status=ok + request_id", c_health)
     case("S0  CORS 头存在（浏览器不拦）", c_cors)
-    case("S3a /stats 200 + columns↔table 对齐 + 口径齐全", c_stats)
+    case("S3a /stats 默认口径 attendance_week + caliber_text + 中文列名", c_stats)
+    case("S3a /stats 指定 by_college_class 列名正确", c_stats_roster)
     case("S3a /stats 缺列 → 400 MISSING_COLUMN", c_stats_missing)
     case("S3a /stats 空文件 → 400 EMPTY_FILE", c_stats_empty)
     case("S3a /stats 坏扩展名 → 400 BAD_FILE_TYPE", c_stats_type)

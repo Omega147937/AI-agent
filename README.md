@@ -31,7 +31,7 @@ cd web && npm ci && npm run dev     # → http://127.0.0.1:5173
 
 ```bash
 python tools/contract_stub/stub.py --port 8010    # 5 个接口全可用
-python tools/contract_stub/smoke.py               # 17 条冒烟断言
+python tools/contract_stub/smoke.py               # 18 条冒烟断言
 # 浏览器打开 http://127.0.0.1:8010/ 看自检面板
 ```
 

@@ -1,86 +1,105 @@
 {
   "table": [
     {
-      "college": "计算机学院",
-      "class_name": "2601",
-      "count": 42,
-      "avg_score": 78.4,
-      "absent": 2
+      "班级": "计算机类2603",
+      "周次": "W3",
+      "请假": 2,
+      "缺勤": 1,
+      "迟到": 0,
+      "备注": "缺勤 1 人已联系"
     },
     {
-      "college": "计算机学院",
-      "class_name": "2602",
-      "count": 40,
-      "avg_score": 81.2,
-      "absent": 0
+      "班级": "计算机类2603",
+      "周次": "W4",
+      "请假": 3,
+      "缺勤": 0,
+      "迟到": 1,
+      "备注": "—"
     },
     {
-      "college": "计算机学院",
-      "class_name": "2603",
-      "count": 38,
-      "avg_score": 74.9,
-      "absent": 3
+      "班级": "计算机类2604",
+      "周次": "W3",
+      "请假": 1,
+      "缺勤": 2,
+      "迟到": 0,
+      "备注": "缺勤 2 人已联系"
     },
     {
-      "college": "人工智能学院",
-      "class_name": "2601",
-      "count": 45,
-      "avg_score": 83.6,
-      "absent": 1
+      "班级": "计算机类2604",
+      "周次": "W4",
+      "请假": 1,
+      "缺勤": 0,
+      "迟到": 2,
+      "备注": "迟到集中在周一"
     },
     {
-      "college": "人工智能学院",
-      "class_name": "2602",
-      "count": 44,
-      "avg_score": 80.1,
-      "absent": 0
+      "班级": "计算机类2605",
+      "周次": "W4",
+      "请假": 2,
+      "缺勤": 0,
+      "迟到": 0,
+      "备注": "—"
+    },
+    {
+      "班级": "计算机类2606",
+      "周次": "W3",
+      "请假": 0,
+      "缺勤": 1,
+      "迟到": 1,
+      "备注": "—"
     }
   ],
   "columns": [
     {
-      "key": "college",
-      "title": "学院",
-      "type": "string"
-    },
-    {
-      "key": "class_name",
+      "key": "班级",
       "title": "班级",
       "type": "string"
     },
     {
-      "key": "count",
-      "title": "人数",
+      "key": "周次",
+      "title": "周次",
+      "type": "string"
+    },
+    {
+      "key": "请假",
+      "title": "请假",
       "type": "integer"
     },
     {
-      "key": "avg_score",
-      "title": "平均分",
-      "type": "number"
+      "key": "缺勤",
+      "title": "缺勤",
+      "type": "integer"
     },
     {
-      "key": "absent",
-      "title": "缺考",
+      "key": "迟到",
+      "title": "迟到",
       "type": "integer"
+    },
+    {
+      "key": "备注",
+      "title": "备注",
+      "type": "string"
     }
   ],
   "caliber": {
-    "id": "by_college_class",
-    "name": "按学院+班级",
-    "description": "按学院、班级分组，统计学生人数、平均分、缺考人数",
+    "id": "attendance_week",
+    "name": "考勤周报（班级+周次）",
+    "description": "按班级和周次汇总考勤，请假、缺勤、迟到分别计数，不合并",
     "rules": [
-      "人数 = 学号去重计数",
-      "平均分 = 成绩均值，缺考不计入分母",
-      "缺考 = 成绩为空或值为“缺考”"
+      "分组键 = 班级 + 周次（ISO 周，如 W4）",
+      "请假 / 缺勤 / 迟到分别计数，互不折算",
+      "同一学生同一周只计一次，重复记录进 warnings"
     ],
-    "generated_at": "2026-12-13T22:11:45+08:00"
+    "generated_at": "2026-12-13T22:42:56+08:00"
   },
-  "rows": 5,
+  "caliber_text": "按「班级 + 周次」汇总，口径：请假、缺勤、迟到分别计数，不合并",
+  "rows": 6,
   "warnings": [
     {
       "level": "warn",
-      "message": "3 行缺少成绩，已按缺考计入 absent，未计入平均分"
+      "message": "2 个班级的“备注”列为空，已按“—”显示"
     }
   ],
   "took_ms": 340,
-  "request_id": "req_20261213_221145_7a0c"
+  "request_id": "req_20261213_224256_dd81"
 }

@@ -126,7 +126,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(413, D.ERR_FILE_TOO_LARGE())
 
         m = CALIBER_RE.search(raw.decode("utf-8", "ignore"))
-        caliber = m.group(1) if m else "by_college_class"
+        caliber = m.group(1) if m else D.DEFAULT_CALIBER  # v1.1：不传 caliber 用默认口径
         if caliber not in D.CALIBERS:
             return self._send(422, D.ERR_UNKNOWN_CALIBER())
         return self._send(200, D.stats(caliber))

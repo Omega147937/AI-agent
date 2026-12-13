@@ -4,7 +4,7 @@
 
 ```bash
 python tools/contract_stub/stub.py            # → http://127.0.0.1:8010
-python tools/contract_stub/smoke.py           # 17 条冒烟断言
+python tools/contract_stub/smoke.py           # 18 条冒烟断言
 ```
 
 浏览器打开 `http://127.0.0.1:8010/` 是自检面板，6 个请求全部 PASS 才算契约自洽。
@@ -15,7 +15,7 @@ python tools/contract_stub/smoke.py           # 17 条冒烟断言
 |---|---|
 | `data.py` | 唯一的规范数据源（全部假数据）；错误体构造器 |
 | `stub.py` | stdlib `http.server` 实现的 5 接口 + CORS + 自检面板 |
-| `smoke.py` | 17 条断言，退出码 0/1，可直接接进 CI |
+| `smoke.py` | 18 条断言，退出码 0/1，可直接接进 CI |
 | `gen_mock.py` | 把 `data.py` 导出成 `mock/*.json`（前端静态引用用） |
 
 ## 前端怎么接
