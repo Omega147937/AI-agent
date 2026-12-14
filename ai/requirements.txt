@@ -1,0 +1,12 @@
+# python -m pip install -r requirements.txt
+openai>=3.63.0
+python-dotenv>=1.2.4
+pypdfium2>=5.15.2
+jieba>=0.42.1
+rank-bm25>=0.2.2
+
+# 接口层与多格式解析（W5 新增）
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-docx>=1.1.2
+beautifulsoup4>=4.12.3

@@ -231,3 +231,8 @@ logs/
 # 说明：data/ 下只允许 students_fake.xlsx 等假数据，因此不忽略；
 #       若放入任何真实名单，必须改回忽略并立刻删除提交记录。
 
+# --- 李昱达 · AI 模块补充（仅本模块产物） ---
+.DS_Store
+.idea/
+chunks.json
+data/_excluded/
