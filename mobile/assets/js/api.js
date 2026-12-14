@@ -72,6 +72,7 @@ export function normalizeStats(raw) {
     rows,
     summary,
     caliber: body.caliber || body.note || '',
+    caliber_text: body.caliber_text || '',   // 后端若提供纯文案口径，单独透传，优先显示
     total: Number(body.total) || rows.length,
   };
 }

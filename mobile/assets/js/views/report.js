@@ -303,6 +303,9 @@ function paintResult() {
     ? rows.reduce((s, x) => s + (Number(x[absentCol]) || 0), 0)
     : null;
 
+  // 口径三种形态都吃：顶层 caliber_text 字符串 / caliber 字符串（老）/ caliber 对象（新，取 description）
+  const caliber = r.caliber_text || (typeof r.caliber === 'string' ? r.caliber : r.caliber?.description) || '';
+
   slot.innerHTML = `
     <section class="card">
       <div class="card__head">
@@ -354,7 +357,7 @@ function paintResult() {
         <button class="btn btn--soft btn--block" id="btnExport" type="button">导出 CSV</button>
       </div>
 
-      ${r.caliber ? `<p class="card__foot">口径：${esc(r.caliber)}</p>` : ''}
+      ${caliber ? `<p class="card__foot">口径：${esc(caliber)}</p>` : ''}
     </section>
   `;
 

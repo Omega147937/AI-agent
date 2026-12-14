@@ -120,7 +120,7 @@ async function generate() {
 
   if (hasApi()) {
     try {
-      const res = await requestDoc({ template: current, ...v });
+      const res = await requestDoc({ template: current, fields: v });
       text = res.text || res.draft || '';
       if (Array.isArray(res.warnings)) warnings = res.warnings;
       fromApi = !!text;
@@ -140,7 +140,7 @@ async function generate() {
 
   const slot = root.querySelector('#warnSlot');
   slot.innerHTML = warnings.length
-    ? `<div class="alert alert--warn"><span class="alert__text">${warnings.map(esc).join('<br>')}</span></div>`
+    ? `<div class="alert alert--warn"><span class="alert__text">${warnings.map((w) => esc(typeof w === 'string' ? w : w.message || '')).join('<br>')}</span></div>`
     : '';
 
   btn.disabled = false;
