@@ -1,0 +1,10 @@
+* { box-sizing: border-box; }
+html, body, #app { margin: 0; height: 100%; }
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+  color: #10202E;
+  background: #F7F5EE;
+}
+.page { max-width: 1120px; }
+.el-main { padding: 22px 26px !important; }
+.el-form-item { margin-bottom: 14px; }

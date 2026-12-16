@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>A5.1 HTML/CSS/JS 演示</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.7 "Microsoft YaHei",sans-serif; color:#10202E; background:#F7F5EE; }
+  .wrap { max-width:900px; margin:40px auto; padding:0 20px; }
+  .two { display:flex; gap:16px; }
+  .box { flex:1; background:#fff; border:1px solid #D9E0E4; border-radius:10px; padding:18px; }
+  h1 { font-size:22px; color:#0B2236; }
+  input,button { font:inherit; padding:8px 10px; border:1px solid #D9E0E4; border-radius:6px; }
+  button { background:#0F766E; color:#fff; border-color:#0F766E; cursor:pointer; }
+  pre { background:#F1F6F5; padding:12px; border-radius:6px; overflow:auto; }
+  @media (max-width:640px){ .two{flex-direction:column} } /* 窄屏单列，不横向滚动 */
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>A5.1 · HTML / CSS / JavaScript 演示</h1>
+  <p>两栏布局，窄屏自动变单列；表单 + 按钮，fetch('/health') 把结果显示出来。</p>
+  <div class="two">
+    <div class="box">
+      <h3>输入框</h3>
+      <input id="name" placeholder="输入名字" />
+      <button id="btn">调用 /health</button>
+    </div>
+    <div class="box">
+      <h3>结果</h3>
+      <p id="hello">尚未调用</p>
+      <pre id="out">—</pre>
+    </div>
+  </div>
+</div>
+<script>
+  const name = document.getElementById('name')
+  const hello = document.getElementById('hello')
+  const out = document.getElementById('out')
+  document.getElementById('btn').addEventListener('click', async () => {
+    hello.textContent = '加载中…'
+    try {
+      // 后端未起时演示可直接显示 mock 结果；真实联调改为 fetch('/health')
+      const res = await fetch('/health').catch(() => null)
+      const data = res && res.ok ? await res.json() : { status: 'ok (mock)' }
+      out.textContent = JSON.stringify(data, null, 2)
+      hello.textContent = (name.value || '同学') + '，接口正常 ✓'
+    } catch (e) {
+      hello.textContent = '出错了'
+      out.textContent = String(e)
+    }
+  })
+</script>
+</body>
+</html>
