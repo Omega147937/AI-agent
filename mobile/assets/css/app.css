@@ -426,6 +426,64 @@ table.grid td.num { text-align: right; font-variant-numeric: tabular-nums; }
 
 .people { display: grid; gap: 10px; }
 
+/* 关注页：按日期看（横向滑动的 14 日条，每格带未处理红点） */
+.daystrip {
+  display: flex;
+  gap: 6px;
+  margin: 2px -2px 0;
+  padding: 2px 2px 4px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.daystrip::-webkit-scrollbar { display: none; }
+.day {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 46px;
+  min-height: 60px;
+  padding: 6px 4px 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  font: inherit;
+  color: var(--ink-2);
+  cursor: pointer;
+  scroll-snap-align: end;
+}
+.day[aria-selected="true"] {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
+.day__w { font-size: 11px; line-height: 1.2; color: var(--muted); }
+.day[aria-selected="true"] .day__w { color: var(--brand-ink); }
+.day__d { font-size: 16px; font-weight: 650; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.day__dot { width: 6px; height: 6px; border-radius: 50%; background: transparent; margin-top: 2px; }
+.day__dot--pending { background: var(--danger); }
+.day__dot--done { background: #C7D6DE; }
+
+.daytitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.daytitle__tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
+
 .person {
   border: 1px solid var(--line-soft);
   border-radius: var(--radius-sm);
@@ -452,6 +510,7 @@ table.grid td.num { text-align: right; font-variant-numeric: tabular-nums; }
   background: var(--danger);
 }
 .person__dot--done { background: #C7D6DE; }
+.person__dot--later { background: var(--warn); }
 .person__name { flex: 1 1 auto; font-size: 14.5px; font-weight: 650; color: var(--ink); }
 .person__name small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); margin-top: 1px; }
 .person__state {
@@ -481,6 +540,7 @@ table.grid td.num { text-align: right; font-variant-numeric: tabular-nums; }
   color: var(--ink-2);
 }
 .reasons .k { flex: 0 0 56px; color: var(--muted); }
+.reasons .is-none { color: var(--muted); }
 
 .person__actions { display: flex; gap: 8px; margin-top: 12px; }
 .person__actions .btn { flex: 1 1 0; }

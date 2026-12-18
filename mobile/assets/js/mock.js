@@ -17,48 +17,88 @@ export const demoStats = {
   total: 6,
 };
 
-export const demoPeople = [
-  {
-    name: '张景态',
-    cls: '计算机类2603',
-    level: 'high',
-    reasons: [
-      ['请假', 'W4 周一、周二连续请假（病假，已交条）'],
-      ['考勤', 'W4 出勤 3/5'],
-      ['通报', '无'],
-    ],
-  },
-  {
-    name: '朱沁龙',
-    cls: '计算机类2603',
-    level: 'high',
-    reasons: [
-      ['缺勤', 'W3 周五晚自习缺勤 1 次，未补假条'],
-      ['考勤', 'W3 出勤 4/5'],
-      ['通报', '宿舍卫生 11/12 通报 1 次'],
-    ],
-  },
-  {
-    name: '欧世国',
-    cls: '计算机类2604',
-    level: 'mid',
-    reasons: [
-      ['迟到', 'W4 周一早课迟到 1 次'],
-      ['考勤', 'W4 出勤 5/5'],
-      ['通报', '无'],
-    ],
-  },
-  {
-    name: '周君昊',
-    cls: '计算机类2604',
-    level: 'low',
-    reasons: [
-      ['请假', 'W3 事假 1 次，已备案'],
-      ['考勤', 'W3 出勤 5/5'],
-      ['通报', '无'],
-    ],
-  },
-];
+/**
+ * 关注页示例数据（R2.4）——按「天」组织，日期相对今天生成，任何一天打开都有内容可看。
+ * 三个依据固定为：请假 / 通报 / 考勤（缺的写「无」，不造第四个字段）。
+ * 后端还没有 /follow 契约，接接口时把这个函数换成返回值即可，字段结构不变。
+ */
+export function demoFollowDays() {
+  const day = (offset) => {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  };
+  const person = (name, cls, leave, notice, attend) => ({
+    name,
+    cls,
+    reasons: {
+      leave,
+      notice,
+      attend,
+    },
+  });
+
+  return [
+    {
+      date: day(0),
+      items: [
+        person(
+          '张景态',
+          '计算机类2603',
+          '本周一、周二连续请假 2 天（病假，已交假条）',
+          '无',
+          '本周出勤 3/5，缺 2 次'
+        ),
+        person(
+          '朱沁龙',
+          '计算机类2603',
+          '无',
+          '宿舍卫生通报 1 次',
+          '本周出勤 3/5，晚自习缺勤 1 次未补假条'
+        ),
+        person(
+          '欧世国',
+          '计算机类2604',
+          '无',
+          '无',
+          '本周一早课迟到 1 次，其余全勤'
+        ),
+      ],
+    },
+    {
+      date: day(-1),
+      items: [
+        person(
+          '周君昊',
+          '计算机类2604',
+          '事假 1 次（已备案）',
+          '无',
+          '本周出勤 5/5'
+        ),
+        person(
+          '陈嘉禾',
+          '计算机类2605',
+          '无',
+          '晚归通报 1 次',
+          '本周出勤 5/5'
+        ),
+      ],
+    },
+    {
+      date: day(-2),
+      items: [
+        person(
+          '王梓涵',
+          '计算机类2606',
+          '病假 1 天（已交条）',
+          '无',
+          '本周出勤 4/5'
+        ),
+      ],
+    },
+  ];
+}
 
 export const demoTemplates = [
   {
