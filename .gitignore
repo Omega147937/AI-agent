@@ -228,6 +228,8 @@ __marimo__/
 app.db
 *.sqlite3
 logs/
+# 后端运行时生成的 docx 草稿，不入库（R3.5）
+data/outputs/
 # 说明：data/ 下只允许 students_fake.xlsx 等假数据，因此不忽略；
 #       若放入任何真实名单，必须改回忽略并立刻删除提交记录。
 
