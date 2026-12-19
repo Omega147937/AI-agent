@@ -236,3 +236,4 @@ logs/
 .idea/
 chunks.json
 data/_excluded/
+.workbuddy/
