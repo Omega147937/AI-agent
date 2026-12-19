@@ -62,7 +62,7 @@ git：分支 feat/liyuda-w4｜工作区干净
 
 | 步骤 | 命令 | 结果 |
 |---|---|---|
-| S2a | `POST /kb/search {"query":"请假超过三天怎么批","top_k":5}` | 5 条，均有 `id/content/source/dept/date/score`，`request_id` 齐全 |
+| S2a | `POST /kb/search {"query":"请假超过三天怎么批","top_k":5}` | 4 条（加轻阈值后；原 5 条含 1 条噪声来源），均有 `id/content/source/dept/date/score`，`request_id` 齐全 |
 | S2b | `POST /ask {"question":"请假超过三天找谁批"}` | `refused=false`，`sources` 非空，`answer` 含 `【依据：…学籍管理规定】` |
 | S2c | `POST /ask {"question":"今天武汉天气怎么样"}` | `refused=true`，`reason=out_of_scope`，`sources=[]` |
 

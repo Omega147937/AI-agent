@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from ai import answer as qa  # noqa: E402
-from ai.meta import META, coverage  # noqa: E402
+from ai.meta import coverage  # noqa: E402
 
 CASES = [
     ("Q01", "请假三天以上找谁批", "policy"),

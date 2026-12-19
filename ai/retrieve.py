@@ -26,7 +26,8 @@ TOP_K_DEFAULT = 5
 TOP_K_MAX = 20
 QUERY_MAX = 200
 MIN_SCORE = 3.0        # BM25 原始分下限（低于视为不相关）
-MIN_HIT_RATE = 0.5     # 问句实词在候选块中的命中率下限
+MIN_HIT_RATE = 0.5     # /ask 门控：问句实词在候选块中的命中率下限
+LIGHT_HIT_RATE = 0.34  # /kb/search 轻阈值：滤掉纯噪声来源，保留宽松召回
 SMOOTH = 4.0           # BM25 原始分 → 0–1 相似度的平滑系数
 
 STOP = set("的 了 是 和 与 或 在 有 要 会 怎么 什么 哪些 多少 如何 需要 可以 "
@@ -132,7 +133,8 @@ def search_raw(query: str, top_k: int = TOP_K_DEFAULT, filters: dict | None = No
         payload = _meta_payload(chunk, raw)
         if not _pass_filter(payload, filters or {}):
             continue
-        if strict and hit_rate(q, chunk["text"]) < MIN_HIT_RATE:
+        hr = hit_rate(q, chunk["text"])
+        if hr < (MIN_HIT_RATE if strict else LIGHT_HIT_RATE):
             continue
         picked.append(payload)
         if len(picked) >= top_k:

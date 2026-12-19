@@ -62,10 +62,19 @@ class AskReq(BaseModel):
     filters: Filters | None = None
 
 
+def _rid(request: Request) -> str:
+    """同一请求的 request_id 唯一来源：中间件写入 request.state.rid（含客户端传入值）。"""
+    rid = getattr(request.state, "rid", None)
+    if not rid:
+        rid = (request.headers.get("X-Request-Id") or "").strip() or new_request_id()
+        request.state.rid = rid
+    return rid
+
+
 @router.get("/health")
-def health():
+def health(request: Request):
     """健康检查。KB 未就绪用 kb.ready=false 表达，不返 5xx（否则部署探活会误判）。"""
-    rid = new_request_id()
+    rid = _rid(request)
     try:
         n = retrieve.chunk_count()
         ready = n > 0
@@ -82,8 +91,8 @@ def health():
 
 
 @router.post("/kb/search")
-def kb_search(req: SearchReq):
-    rid = new_request_id()
+def kb_search(req: SearchReq, request: Request):
+    rid = _rid(request)
     if not req.query.strip():
         return err(422, "VALIDATION_ERROR", "query 不能为空", {"field": "query"}, rid)
     try:
@@ -96,8 +105,8 @@ def kb_search(req: SearchReq):
 
 
 @router.post("/ask")
-def ask(req: AskReq):
-    rid = new_request_id()
+def ask(req: AskReq, request: Request):
+    rid = _rid(request)
     if not req.question.strip():
         return err(422, "VALIDATION_ERROR", "question 不能为空", {"field": "question"}, rid)
     t0 = time.perf_counter()
@@ -119,17 +128,20 @@ app = FastAPI(title="Omega AI 模块（李昱达 R4.4/R4.5）", version="0.1.1")
 app.include_router(router)
 
 
+@app.middleware("http")
+async def request_id_middleware(request: Request, call_next):
+    """契约 §1.3：客户端可选带 X-Request-Id；不带则服务端生成。响应头与 body 同一 id。"""
+    rid = (request.headers.get("X-Request-Id") or "").strip() or new_request_id()
+    request.state.rid = rid
+    response = await call_next(request)
+    response.headers["X-Request-Id"] = rid
+    return response
+
+
 @app.exception_handler(RequestValidationError)
 async def validation_handler(request: Request, exc: RequestValidationError):
     """把 FastAPI 默认的 {"detail":[...]} 换成契约统一错误体。"""
     fields = [{"loc": ".".join(str(x) for x in e.get("loc", [])),
                "msg": e.get("msg", "")} for e in exc.errors()]
-    return err(422, "VALIDATION_ERROR", "入参不合法", {"fields": fields},
-               new_request_id())
+    return err(422, "VALIDATION_ERROR", "入参不合法", {"fields": fields}, _rid(request))
 
-
-@app.middleware("http")
-async def add_request_id_header(request: Request, call_next):
-    response = await call_next(request)
-    response.headers["X-Request-Id"] = response.headers.get("X-Request-Id", new_request_id())
-    return response
