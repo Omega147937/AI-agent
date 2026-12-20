@@ -1,20 +1,31 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { postStats, downloadTable, downloadFakeExcel } from '../api/mock'
-import { CALIBERS } from '../utils/stats'
+import { getCalibers, postStats, downloadTable, downloadFakeExcel } from '../api/mock'
+import { DEFAULT_CALIBER } from '../utils/stats'
 import StateBlock from '../components/StateBlock.vue'
 
 const file = ref(null)
-const caliber = ref('学院+班级')
-const state = ref('idle') // idle|loading|empty|error|timeout|disabled
+const caliber = ref(DEFAULT_CALIBER) // 传 id，不传中文标签
+const calibers = ref([])             // 下拉选项来自 GET /stats/calibers
+const state = ref('idle')
 const errMsg = ref('')
 const result = ref(null)
 
-const caliberNote = {
-  '学院+班级': '按学生所属学院与班级两级分组统计。',
-  '学院': '仅按学院汇总，班级维度被合并。',
-  '班级': '仅按班级汇总，跨学院同名班级会合并（演示口径）。',
+onMounted(async () => {
+  try {
+    calibers.value = await getCalibers()
+  } catch (e) {
+    calibers.value = []
+  }
+})
+
+// 口径说明：优先 caliber_text（字符串），兼容对象/字符串，避免 [object Object]
+function calText(r) {
+  if (!r) return ''
+  return r.caliber_text
+    || (typeof r.caliber === 'string' ? r.caliber : '')
+    || (r.caliber && r.caliber.description) || ''
 }
 
 function onFileChange(f) {
@@ -33,7 +44,7 @@ async function runStats() {
   try {
     const data = await postStats({ file: file.value, caliber: caliber.value })
     result.value = data
-    state.value = data.table.length ? 'idle' : 'empty'
+    state.value = data.table?.length ? 'idle' : 'empty'
   } catch (e) {
     errMsg.value = e.message || '统计失败'
     state.value = e.message?.includes('超时') ? 'timeout' : 'error'
@@ -70,7 +81,7 @@ function doDownload(format) {
               <el-upload
                 :auto-upload="false"
                 :show-file-list="true"
-                accept=".xlsx,.xls"
+                accept=".xlsx,.xls,.csv"
                 :on-change="(f) => onFileChange(f.raw)"
                 :limit="1"
               >
@@ -79,11 +90,16 @@ function doDownload(format) {
             </el-form-item>
           </el-col>
           <el-col :span="12">
-            <el-form-item label="2. 统计口径">
+            <el-form-item label="2. 统计口径（选项来自 GET /stats/calibers）">
               <el-select v-model="caliber" style="width:100%">
-                <el-option v-for="c in CALIBERS" :key="c.key" :label="c.label" :value="c.key" />
+                <el-option
+                  v-for="c in calibers"
+                  :key="c.id"
+                  :label="c.name || c.caliber_text"
+                  :value="c.id"
+                />
               </el-select>
-              <div class="caliber-note">{{ caliberNote[caliber] }}</div>
+              <div class="caliber-note">{{ caliber }}</div>
             </el-form-item>
           </el-col>
         </el-row>
@@ -102,8 +118,8 @@ function doDownload(format) {
         <div>
           <h2>统计结果</h2>
           <p class="sub">
-            口径：<b>{{ result.caliber }}</b> · 共 {{ result.total }} 条原始记录 ·
-            结果区显示口径说明（验收项）
+            口径：<b>{{ calText(result) }}</b> · 共 {{ result.rows ?? result.total ?? 0 }} 行 ·
+            {{ result.took_ms ? `${result.took_ms} ms` : '' }}
           </p>
         </div>
         <div class="dl">
@@ -111,8 +127,20 @@ function doDownload(format) {
           <el-button size="small" @click="doDownload('csv')"><el-icon><Download /></el-icon> CSV</el-button>
         </div>
       </div>
+      <el-alert
+        v-if="result.warnings && result.warnings.length"
+        type="warning" :closable="false" show-icon style="margin-bottom:10px"
+        :title="result.warnings.map((w) => (typeof w === 'string' ? w : w.message)).join('；')"
+      />
       <el-table :data="result.table" border stripe height="420" style="width:100%">
-        <el-table-column v-for="col in result.columns" :key="col" :prop="col" :label="col" sortable min-width="120" />
+        <el-table-column
+          v-for="col in result.columns"
+          :key="col.key"
+          :prop="col.key"
+          :label="col.title"
+          sortable
+          min-width="120"
+        />
       </el-table>
     </div>
   </div>

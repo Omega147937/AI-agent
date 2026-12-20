@@ -5,24 +5,34 @@ import { postDoc, postAsk } from '../api/mock'
 import SourceCard from '../components/SourceCard.vue'
 import StateBlock from '../components/StateBlock.vue'
 
-const type = ref('通知')
-const points = ref('时间：12月20日 14:00\n地点：学生活动中心 301\n对象：全体班委')
+// 契约 v1.1：template 用 notice/minutes；fields 为对象（必填），缺字段进 warnings
+const template = ref('notice')
+const fields = ref({
+  title: '关于做好元旦假期学生安全工作的通知',
+  audience: '全体本科生',
+  deadline: '2026-12-25',
+  points: '离校登记、留校住宿申请、返校时间',
+  issuer: '计算机学院学生工作办公室',
+})
 const draft = ref('')
 const warnings = ref([])
 const state = ref('idle')
+const errMsg = ref('')
 
-const question = ref('请假超过几天需要学院审批？')
+const question = ref('请假三天以上找谁批')
 const answer = ref(null)
 const askState = ref('idle')
 
 async function gen() {
   state.value = 'loading'
   try {
-    const data = await postDoc({ type: type.value, points: points.value })
+    // 参数按契约包一层 fields，不再平铺
+    const data = await postDoc({ template: template.value, fields: fields.value })
     draft.value = data.draft
-    warnings.value = data.warnings
+    warnings.value = data.warnings || []
     state.value = 'idle'
   } catch (e) {
+    errMsg.value = e.message || '生成失败'
     state.value = 'error'
   }
 }
@@ -45,26 +55,48 @@ function copyText() {
 function downloadDocx() {
   ElMessage.success('已生成 docx（演示）')
 }
+
+// warnings 是对象数组，取 message，避免 [object Object]
+function warnText(w) {
+  return typeof w === 'string' ? w : (w?.message || '')
+}
 </script>
 
 <template>
   <div class="page">
     <div class="card">
       <h2>材料 · 通知 / 纪要生成</h2>
-      <p class="sub">填要点后调 /doc，展示草稿和 warnings；缺关键信息只提示，不自动补（R1.5）。</p>
+      <p class="sub">调 /doc，入参 {template, fields}；缺关键信息只提示不自动补，warnings 取 message（R1.5 / 契约 v1.1）。</p>
       <el-form label-position="top">
         <el-row :gutter="16">
           <el-col :span="6">
-            <el-form-item label="类型">
-              <el-select v-model="type" style="width:100%">
-                <el-option label="通知" value="通知" />
-                <el-option label="纪要" value="纪要" />
+            <el-form-item label="模板">
+              <el-select v-model="template" style="width:100%">
+                <el-option label="通知" value="notice" />
+                <el-option label="纪要" value="minutes" />
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="18">
-            <el-form-item label="要点（每行一项）">
-              <el-input v-model="points" type="textarea" :rows="3" />
+            <el-form-item label="标题">
+              <el-input v-model="fields.title" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-row :gutter="16">
+          <el-col :span="8">
+            <el-form-item label="参加对象">
+              <el-input v-model="fields.audience" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="截止时间">
+              <el-input v-model="fields.deadline" placeholder="2026-12-25" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="要点（顿号分隔）">
+              <el-input v-model="fields.points" />
             </el-form-item>
           </el-col>
         </el-row>
@@ -73,7 +105,7 @@ function downloadDocx() {
         </el-button>
       </el-form>
 
-      <StateBlock v-if="state === 'error' || state === 'loading'" :state="state" @retry="gen" />
+      <StateBlock v-if="state === 'error' || state === 'loading'" :state="state" :message="errMsg" @retry="gen" />
 
       <div v-if="draft" class="result">
         <div class="result-head">
@@ -88,7 +120,7 @@ function downloadDocx() {
           type="warning"
           :closable="false"
           show-icon
-          :title="`缺少关键信息：${warnings.join('、')}（仅提示，不自动补）`"
+          :title="`缺少关键信息：${warnings.map(warnText).join('、')}（仅提示，不自动补）`"
           style="margin-bottom:10px"
         />
         <pre class="draft">{{ draft }}</pre>
@@ -97,12 +129,16 @@ function downloadDocx() {
 
     <div class="card">
       <h2>校情问答（带来源）</h2>
-      <p class="sub">调 /ask，无命中要明确拒答并给出来源状态。</p>
+      <p class="sub">调 AI 独立服务的 /ask（由 VITE_AI_BASE 指定，不在后端 /api 上）；无命中要明确拒答。</p>
       <el-input v-model="question" placeholder="输入问题" style="max-width:520px" />
       <el-button type="primary" style="margin-left:8px" :loading="askState === 'loading'" @click="ask">提问</el-button>
+      <StateBlock v-if="askState === 'error'" state="error" message="AI 服务不可用，请检查 VITE_AI_BASE" @retry="ask" />
       <div v-if="answer" class="ask-result">
         <div class="answer"><b>答：</b>{{ answer.answer }}</div>
-        <SourceCard :sources="answer.sources" :text="answer.hit ? '回答已命中知识库' : '未命中，已拒答'" />
+        <SourceCard
+          :sources="answer.sources"
+          :text="answer.refused ? '未命中，已拒答' : '回答已命中知识库'"
+        />
       </div>
     </div>
   </div>

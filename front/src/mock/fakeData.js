@@ -46,6 +46,26 @@ export function genStudents(n = 200, seed = 42) {
   return rows
 }
 
+// 考勤族假数据（契约 §7.1）：班级 / 周次 / 请假 / 缺勤 / 迟到
+export function genAttendance(seed = 7) {
+  const rand = seeded(seed)
+  const classes = ['计科2301', '计科2302', '软工2301', '会计2301', '汉语言2301']
+  const weeks = ['W3', 'W4', 'W5']
+  const rows = []
+  for (const className of classes) {
+    for (const week of weeks) {
+      rows.push({
+        班级: className,
+        周次: week,
+        请假: Math.floor(rand() * 5),
+        缺勤: Math.floor(rand() * 3),
+        迟到: Math.floor(rand() * 4),
+      })
+    }
+  }
+  return rows
+}
+
 // 关注页假数据：请假到期 / 通报 / 晚归
 export function genFocusItems() {
   const students = genStudents(40, 7)
