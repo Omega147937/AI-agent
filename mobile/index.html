@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<!-- viewport-fit=cover：让安全区 env() 生效，刘海屏/底部 Home 条不压内容 -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E7490">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Omega 移动端">
+<meta name="format-detection" content="telephone=no">
+<title>Omega · 移动端</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- 顶栏：iOS 状态栏安全区由 padding-top 撑开 -->
+  <header class="appbar">
+    <div class="appbar__text">
+      <h1 class="appbar__title" id="viewTitle">报表</h1>
+      <p class="appbar__sub" id="viewSub">上传 Excel，手机上直接看统计</p>
+    </div>
+    <button class="iconbtn" id="btnSettings" type="button" aria-label="接口设置">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.11A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.11A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.11a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.56 1.02H21a2 2 0 1 1 0 4h-.11A1.7 1.7 0 0 0 19.4 15Z"/></svg>
+    </button>
+  </header>
+
+  <!-- 离线提示条 -->
+  <div class="netbar" id="netbar" hidden>当前无网络，上传与统计不可用，已切换为演示数据</div>
+
+  <main class="screen" id="screen" tabindex="-1"></main>
+
+  <!-- 底部三 Tab：单 Tab 命中区 56px（≥44px 要求） -->
+  <nav class="tabbar" id="tabbar" role="tablist" aria-label="主导航">
+    <a class="tab" role="tab" href="#/report" data-tab="report">
+      <svg class="tab__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
+      <span class="tab__label">报表</span>
+    </a>
+    <a class="tab" role="tab" href="#/follow" data-tab="follow">
+      <svg class="tab__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.4-7-9.4A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7 3.6C19 16.6 12 21 12 21Z"/></svg>
+      <span class="tab__label">关注</span>
+    </a>
+    <a class="tab" role="tab" href="#/materials" data-tab="materials">
+      <svg class="tab__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></svg>
+      <span class="tab__label">材料</span>
+    </a>
+  </nav>
+
+</div>
+
+<!-- 接口设置：没有它，手机上无法指向董的 /stats -->
+<dialog class="sheet" id="settingsDialog">
+  <form method="dialog" class="sheet__inner" id="settingsForm">
+    <h2 class="sheet__title">接口设置</h2>
+    <p class="sheet__hint">与电脑端共用同一套 API。留空则使用内置演示数据。</p>
+    <label class="field">
+      <span class="field__label">API 地址</span>
+      <input class="field__input" id="apiBaseInput" type="url" inputmode="url"
+             placeholder="http://10.0.0.12:8000" autocomplete="off" spellcheck="false">
+    </label>
+    <p class="sheet__foot" id="apiState"></p>
+    <div class="sheet__actions">
+      <button class="btn btn--ghost" value="cancel" type="submit">取消</button>
+      <button class="btn btn--primary" id="btnSaveApi" value="save" type="submit">保存</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
