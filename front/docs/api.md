@@ -8,7 +8,7 @@
 | 变量 | 用途 | 示例 |
 |---|---|---|
 | `VITE_API_BASE` | 后端（`/stats`、`/doc`、`/stats/calibers`） | `http://127.0.0.1:8000` |
-| `VITE_AI_BASE` | AI 独立服务（`/ask`、`/kb/search`），**不在后端 8000 上** | `http://127.0.0.1:8002` |
+| `VITE_AI_BASE` | AI 独立服务（`/ask`、`/kb/search`），**不在后端 8000 上** | `http://127.0.0.1:8011` |
 
 未配置对应变量时走本地 mock，页面始终可跑。
 

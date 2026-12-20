@@ -65,7 +65,7 @@ front/
 
 ```bash
 VITE_API_BASE=http://127.0.0.1:8000   # 后端：/stats、/doc、/stats/calibers
-VITE_AI_BASE=http://127.0.0.1:8002    # AI 独立服务：/ask、/kb/search（不是后端 8000）
+VITE_AI_BASE=http://127.0.0.1:8011    # AI 独立服务：/ask、/kb/search（不是后端 8000）
 ```
 
 验收：设置 `VITE_API_BASE=http://127.0.0.1:8000` 后，上传假 Excel，报表页应显示**中文表头**和**中文口径说明**。
